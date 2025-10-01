@@ -1,0 +1,43 @@
+from pymodbus.client.sync import ModbusSerialClient as ModbusClient
+from pymodbus.pdu import ModbusRequest
+from pymodbus.transaction import ModbusRtuFramer
+from pymodbus.constants import Endian
+from pymodbus.payload import BinaryPayloadDecoder
+import time
+
+reg = 1000
+ln = 1
+port = '/dev/ttyS6'
+
+client = ModbusClient(method='rtu', port=port, baudrate=9600, bytesize=8,
+                      parity='N', stopbits=2, timeout=1)
+
+if client.connect():
+    print("Client konek")
+    while True:
+        try:
+
+            result = client.read_input_registers(1003, ln, unit=1)
+            if not result.isError():
+                print(str(result.getRegister(0)) + " pada 1003")
+
+            result2 = client.read_input_registers(1006, ln, unit=1)
+            if not result2.isError():
+                print(str(result2.getRegister(0)) + " pada 1006")
+
+ 
+            write_presentvalue = client.write_register(1010, 1234, unit=1)
+            if not write_presentvalue.isError():
+                print("Sukses tulis 1234 ke register 1010")
+            else:
+                print("Gagal tulis register 1010")
+
+            time.sleep(2)
+
+        except Exception as e:
+            print("Error:", e)
+            break
+
+    client.close()
+else:
+    print("Tidak bisa konek ke port")
